@@ -127,3 +127,46 @@ export const formatPhone = (phone: string): string => {
   if (!phone || phone.length !== 11) return phone;
   return `(${phone.slice(0, 4)}) ${phone.slice(4, 7)} ${phone.slice(7, 9)} ${phone.slice(9, 11)}`;
 };
+
+export interface TrackingResult {
+  job: ServiceJob;
+  isCamera: boolean;
+  queuePosition: number | null;
+}
+
+/** Public tracking lookup via the secure lookup_tracking function (tables are admin-only). */
+export const lookupTracking = async (
+  code: string,
+  kind: "any" | "service" | "camera" = "any",
+): Promise<TrackingResult | undefined> => {
+  const { data, error } = await (supabase as any).rpc("lookup_tracking", { _code: code.trim().toUpperCase(), _kind: kind });
+  if (error) {
+    console.error("lookupTracking error:", error);
+    return undefined;
+  }
+  if (!data?.job) return undefined;
+  const j = data.job;
+  const job = {
+    id: j.id,
+    trackingCode: j.tracking_code,
+    customerName: j.customer_name || "",
+    customerSurname: j.customer_surname || "",
+    customerPhone: "",
+    serviceType: j.service_type || "device",
+    deviceName: j.device_name || "",
+    accessories: [],
+    fee: 0,
+    notes: "",
+    status: j.status || "pending",
+    steps: Array.isArray(j.steps) ? j.steps : [],
+    completionNotes: j.completion_notes || "",
+    createdAt: j.created_at,
+    readyAt: j.ready_at || undefined,
+    collectedAt: j.collected_at || undefined,
+  } as unknown as ServiceJob;
+  return {
+    job,
+    isCamera: data.kind === "camera",
+    queuePosition: job.status === "completed" ? null : Number(data.queue_position) || 0,
+  };
+};
