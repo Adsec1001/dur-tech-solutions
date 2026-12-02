@@ -40,9 +40,9 @@ const Hero = () => {
           </h1>
           
           <p className="text-xl text-muted-foreground mb-10 leading-relaxed">
-            Mersin'de IT ve bilgi işlem, donanım, yazılım, ağ altyapısı ile güvenlik
-            kamerası çözümleri sunuyoruz. Güvenlik sistemlerinden Windows lisanslarına,
-            tamir ve bakımdan eğitime kadar tüm bilişim ihtiyaçlarınız için yanınızdayız.
+            Mersin'de IT ve bilgi işlem, donanım, yazılım, ağ altyapısı, güvenlik
+            kamerası, Windows lisansı, teknik destek, tamir-bakım ve eğitim
+            hizmetleriyle yanınızdayız.
           </p>
           
           <div className="flex flex-wrap gap-4">
