@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Plus, Trash2, Pencil, Monitor, CheckCircle2, Undo2, Printer,
-  Cpu, MemoryStick, HardDrive, CalendarDays, TrendingUp, Package,
+  Cpu, MemoryStick, HardDrive, CalendarDays, TrendingUp, Package, GripVertical,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -46,6 +46,7 @@ interface ComputerSale {
   promised_payment_date?: string | null;
   sale_warranty_months?: number | null;
   invoice_no?: string | null;
+  sort_order?: number;
 }
 
 const emptyForm = {
@@ -105,6 +106,8 @@ const ComputerSalesManager = () => {
   const [periphs, setPeriphs] = useState<Peripheral[]>([]);
   const [saleForm, setSaleForm] = useState(emptySaleForm);
   const [payInputs, setPayInputs] = useState<Record<string, string>>({});
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const saleTotal = (c: ComputerSale) => computerRevenue({ ...c, sale_price: parseFloat(saleForm.sale_price) || 0 });
@@ -113,12 +116,33 @@ const ComputerSalesManager = () => {
     const { data, error } = await (supabase as any)
       .from("computer_sales")
       .select("*")
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     if (error) toast({ title: "Bilgisayar kayıtları alınamadı", description: error.message, variant: "destructive" });
     else if (data) setComputers(data as ComputerSale[]);
   }, [toast]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  // Sürükleyerek sıralama: yeni sıra hepsine yazılır, sayfa yenilense de korunur
+  const handleDropOn = async (targetId: string) => {
+    const sourceId = dragId;
+    setDragId(null);
+    setDragOverId(null);
+    if (!sourceId || sourceId === targetId) return;
+    const ordered = [...computers];
+    const from = ordered.findIndex(c => c.id === sourceId);
+    const to = ordered.findIndex(c => c.id === targetId);
+    if (from < 0 || to < 0) return;
+    const [moved] = ordered.splice(from, 1);
+    ordered.splice(to, 0, moved);
+    const withOrder = ordered.map((c, i) => ({ ...c, sort_order: i }));
+    setComputers(withOrder);
+    await Promise.all(
+      withOrder.map(c => (supabase as any).from("computer_sales").update({ sort_order: c.sort_order }).eq("id", c.id))
+    );
+    toast({ title: "Sıralama kaydedildi" });
+  };
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -498,9 +522,23 @@ const ComputerSalesManager = () => {
         {computers.map(c => {
           const isSold = c.status === "satildi";
           return (
-            <Card key={c.id} className={`border-border/50 ${isSold ? "opacity-90" : ""}`}>
+            <Card
+              key={c.id}
+              onDragOver={e => { if (!dragId) return; e.preventDefault(); if (dragOverId !== c.id) setDragOverId(c.id); }}
+              onDrop={e => { if (!dragId) return; e.preventDefault(); handleDropOn(c.id); }}
+              className={`border-border/50 transition-all ${isSold ? "opacity-90" : ""} ${dragId === c.id ? "opacity-50" : ""} ${dragOverId === c.id && dragId && dragId !== c.id ? "ring-2 ring-primary" : ""}`}
+            >
               <CardContent className="p-3 space-y-2">
                 <div className="flex items-start justify-between gap-2">
+                  <span
+                    draggable
+                    onDragStart={() => setDragId(c.id)}
+                    onDragEnd={() => { setDragId(null); setDragOverId(null); }}
+                    title="Sıralamak için bu simgeden sürükleyin"
+                    className="mt-1 shrink-0 cursor-grab active:cursor-grabbing rounded p-1 -m-1 text-muted-foreground/60 hover:text-primary hover:bg-muted/60"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
                       <Monitor className="h-3.5 w-3.5 text-primary" />
