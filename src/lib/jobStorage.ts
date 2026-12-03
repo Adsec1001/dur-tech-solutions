@@ -116,8 +116,11 @@ export const saveJobs = async (jobs: ServiceJob[]): Promise<void> => {
 export const generateTrackingCode = (): string => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "DB-";
+  // Cryptographically secure randomness; 32 chars divides 256 evenly, so no modulo bias.
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
   for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+    code += chars[bytes[i] % chars.length];
   }
   return code;
 };
