@@ -121,6 +121,82 @@ export type Database = {
         }
         Relationships: []
       }
+      computer_listings: {
+        Row: {
+          brand: string | null
+          condition: string | null
+          cpu: string | null
+          created_at: string
+          description: string | null
+          device_type: string | null
+          features: string[]
+          gpu: string | null
+          id: string
+          image_urls: string[]
+          is_active: boolean
+          model: string | null
+          os: string | null
+          price: number | null
+          ram: string | null
+          screen: string | null
+          sort_order: number
+          stock: number
+          storage: string | null
+          title: string
+          updated_at: string
+          warranty: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          condition?: string | null
+          cpu?: string | null
+          created_at?: string
+          description?: string | null
+          device_type?: string | null
+          features?: string[]
+          gpu?: string | null
+          id?: string
+          image_urls?: string[]
+          is_active?: boolean
+          model?: string | null
+          os?: string | null
+          price?: number | null
+          ram?: string | null
+          screen?: string | null
+          sort_order?: number
+          stock?: number
+          storage?: string | null
+          title: string
+          updated_at?: string
+          warranty?: string | null
+        }
+        Update: {
+          brand?: string | null
+          condition?: string | null
+          cpu?: string | null
+          created_at?: string
+          description?: string | null
+          device_type?: string | null
+          features?: string[]
+          gpu?: string | null
+          id?: string
+          image_urls?: string[]
+          is_active?: boolean
+          model?: string | null
+          os?: string | null
+          price?: number | null
+          ram?: string | null
+          screen?: string | null
+          sort_order?: number
+          stock?: number
+          storage?: string | null
+          title?: string
+          updated_at?: string
+          warranty?: string | null
+        }
+        Relationships: []
+      }
       computer_sales: {
         Row: {
           accessories: string | null

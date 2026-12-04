@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { exportJobPdf } from "@/lib/jobPdf";
 import ProductManager from "@/components/ProductManager";
+import ComputerShowcaseManager from "@/components/ComputerShowcaseManager";
 import ProductSalesManager from "@/components/ProductSalesManager";
 import CameraJobManager from "@/components/CameraJobManager";
 import ExpenseManager from "@/components/ExpenseManager";
@@ -73,7 +74,7 @@ const AdminPanel = () => {
   const [completionNotes, setCompletionNotes] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<JobStatus | "all">("all");
   const [monthFilter, setMonthFilter] = useState<string>("all"); // "all" | "YYYY-MM"
-  const [activeTab, setActiveTab] = useState<"jobs" | "products" | "camera" | "security" | "materials" | "expenses" | "reminders" | "backup" | "computers">("jobs");
+  const [activeTab, setActiveTab] = useState<"jobs" | "products" | "camera" | "security" | "materials" | "expenses" | "reminders" | "backup" | "computers" | "showcase">("jobs");
   const [expensesForDashboard, setExpensesForDashboard] = useState<any[]>([]);
   const [productSalesForDashboard, setProductSalesForDashboard] = useState<any[]>([]);
   const [computerSalesForDashboard, setComputerSalesForDashboard] = useState<any[]>([]);
@@ -581,6 +582,16 @@ const AdminPanel = () => {
             <Package className="h-4 w-4" /> Ürünler
           </button>
           <button
+            onClick={() => setActiveTab("showcase")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
+              activeTab === "showcase"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border text-muted-foreground hover:border-primary/40"
+            }`}
+          >
+            <Monitor className="h-4 w-4" /> Bilgisayarlar
+          </button>
+          <button
             onClick={() => setActiveTab("computers")}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
               activeTab === "computers"
@@ -652,6 +663,7 @@ const AdminPanel = () => {
         )}
         {activeTab === "camera" && <CameraJobManager />}
         {activeTab === "computers" && <ComputerSalesManager />}
+        {activeTab === "showcase" && <ComputerShowcaseManager />}
         {activeTab === "security" && <SecurityProductsManager />}
         {activeTab === "materials" && <MaterialsManager />}
         {activeTab === "expenses" && (

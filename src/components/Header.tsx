@@ -7,11 +7,12 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 
 const Header = () => {
   const menuItems = [
-    { label: "Ana Sayfa", href: "#home" },
-    { label: "Hizmetler", href: "#services" },
-    { label: "Ürünler", href: "#peripherals" },
-    { label: "İşlem Takibi", href: "#tracking" },
-    { label: "İletişim", href: "#contact" },
+    { label: "Ana Sayfa", href: "/#home" },
+    { label: "Hizmetler", href: "/#services" },
+    { label: "Bilgisayarlar", href: "/bilgisayarlar" },
+    { label: "Ürünler", href: "/#peripherals" },
+    { label: "İşlem Takibi", href: "/#tracking" },
+    { label: "İletişim", href: "/#contact" },
   ];
 
   return (
